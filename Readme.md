@@ -2,7 +2,7 @@
 name: ClarityFeedbackKit
 description: A tiny Swift package that lets an app's users send a bug report or idea straight to the developer as a GitHub issue, which Clarity then imports automatically.
 version: "2.0.0"
-readmeUpdated: 2026-11-15
+readmeUpdated: 2026-11-18
 tags:
   - Package
 ---
@@ -117,15 +117,29 @@ source or git history.
    CLARITY_FEEDBACK_APP_TOKEN = <this app's ingest token>
    ```
 
-3. In the project's Info tab, set it as the configuration file for Debug and
-   Release (or `#include` it from an existing `.xcconfig`).
+3. Create a second file, `<App>.xcconfig`, that **is** committed and only
+   includes the secret one, optionally (the `?`):
+
+   ```
+   // <App>.xcconfig: committed. Pulls in the uncommitted secret, if it's there.
+   #include? "Secrets.xcconfig"
+   ```
+
+   In the project's Info tab, set `<App>.xcconfig` as the configuration file
+   for Debug and Release (or add the `#include?` line to an `.xcconfig` you
+   already use). Give neither file a target membership, or it's copied into the
+   app. **Never set `Secrets.xcconfig` itself as the configuration file**: a
+   missing base configuration file is a build *error* ("Unable to open base
+   configuration reference file", Xcode 27), so a fresh clone or CI couldn't
+   build the app at all (found in RomanX, #945 there, 18 Nov 2026).
 4. Add the Info.plist key `ClarityFeedbackAppToken` (a String) with the value
    `$(CLARITY_FEEDBACK_APP_TOKEN)`. Or, with a generated Info.plist, add the
    build setting `INFOPLIST_KEY_ClarityFeedbackAppToken = $(CLARITY_FEEDBACK_APP_TOKEN)`.
 5. Call `ClarityFeedback.configure()` at launch.
 
-A build without the `.xcconfig` (say, a fresh clone, or CI without the
-secret) has an empty key, so `configure()` returns `false`. Use
+A build without `Secrets.xcconfig` (say, a fresh clone, or CI without the
+secret) still builds, because the include is optional. The key is then empty,
+so `configure()` returns `false`. Use
 `ClarityFeedback.isConfigured` to hide your "Report a Bug" entry point then:
 
 ```swift
@@ -137,7 +151,7 @@ if ClarityFeedback.isConfigured {
 `ReportIssueView` doesn't check configuration itself. An unconfigured
 submission only tells the user "Feedback isn't set up in this app."
 
-For CI, write the same `.xcconfig` from a CI secret before building.
+For CI, write `Secrets.xcconfig` from a CI secret before building.
 
 The token still ships inside the app bundle, and a determined user can
 extract it. That's accepted: the token can only create issues on one repo, the

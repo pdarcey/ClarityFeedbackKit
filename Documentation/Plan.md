@@ -47,6 +47,10 @@ per-app ingest token, and shows users only fixed, harmless messages.
 
 - [ ] Each host app adds the `.xcconfig` and the `ClarityFeedbackAppToken` key, then calls
       `configure()`. The first real submission also proves the relay end to end (relay #451).
+      The base configuration is a committed `<App>.xcconfig` that does `#include? "Secrets.xcconfig"`,
+      never `Secrets.xcconfig` itself, or a clone without the secret can't build (Readme, 18 Nov 2026).
+      - [x] RomanX (18 Nov 2026, RomanX #941 and #945)
+      - [ ] Blueprint, Borderstamp (both still on the 1.x `configure(ingestURL:appToken:)`)
 - [ ] #434: Paul's check of the success screen in a host app
 
 ## Later
