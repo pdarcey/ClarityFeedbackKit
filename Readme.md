@@ -2,7 +2,7 @@
 name: ClarityFeedbackKit
 description: A tiny Swift package that lets an app's users send a bug report or idea straight to the developer as a GitHub issue, which Clarity then imports automatically.
 version: "2.0.0"
-readmeUpdated: 2026-11-18
+readmeUpdated: 2026-11-22
 tags:
   - Package
 ---
@@ -62,8 +62,10 @@ init() {
 `configure()` takes no values. The relay's endpoint is built into the package
 (obfuscated, in `Secrets.swift`), and this app's ingest token comes from your
 app's Info.plist (see "Setting up the ingest token" below). If the token is
-missing, `configure()` logs a warning, leaves feedback unconfigured and returns
-`false`, rather than crashing.
+missing or empty, or the build setting didn't expand (the value is still
+`$(CLARITY_FEEDBACK_APP_TOKEN)`), `configure()` logs a warning, leaves feedback
+unconfigured and returns `false`, rather than crashing. It also refuses a relay
+URL that isn't `https`.
 
 `configure()` is synchronous and thread-safe, so it's fine to call from an
 `App`'s `init()` (which isn't main-actor-isolated) or anywhere else. Calling

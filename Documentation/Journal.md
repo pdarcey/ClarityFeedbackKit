@@ -224,6 +224,24 @@ All three are fixed, and the Readme's "no retry in v1" became "yet", since this 
 APIs. The map and the architecture describe the present, so check them against the code after every
 release, not just when you add a new Journey entry.
 
+### The Status Page Was a Week Behind the Plan (22 November 2026)
+
+Another week with nothing new under `Sources/` or `Tests/`. The only change was the 18 November Readme
+fix, and it came back from a real integration. RomanX became the first host on 2.0.0, and it showed
+that pointing a project at `Secrets.xcconfig` directly breaks every clone that doesn't have the secret:
+Xcode treats a missing base configuration file as a build error, not a warning. The fix is a committed
+`<App>.xcconfig` that does `#include? "Secrets.xcconfig"`. The `?` is what makes the secret optional.
+It's like leaving a spare-key hook by the door. A key that's missing means "not configured", not "the
+house won't open".
+
+`Plan.md` recorded RomanX's move the same day. `Status.md` didn't, and still said "no host app uses it
+yet". It's like a train that's left the platform while the departures board still says "boarding". This
+pass also found that `configure()` has refused a non-`https` relay URL since 2.0.0, while #256 and the
+plan still list that check as work to do.
+
+**Lesson: when you record a fact in one doc, update every other doc that states it.** And when two docs
+disagree, neither one wins on its own. Check the code, then fix the one that's wrong.
+
 ## Engineer's Wisdom
 
 - **A credential's scope should match its exposure.** This package never holds anything more powerful than a single per-app token that can only create issues on one repo, because it's the one component of the system that actually ships to end-users.
