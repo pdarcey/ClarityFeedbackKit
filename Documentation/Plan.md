@@ -3,7 +3,7 @@
 Written on 17 Nov 2026, when the docs moved into `Documentation/` (#901). The package was built and
 hardened before it had a plan of its own; that work is summarised under "Done". Revised on 29 Nov
 2026: #256, #434 and #435 closed; #986, #1054, #1055 and the kit's part of Borderstamp #1062 (#1063)
-added, aiming at a 2.1.0 release. Agreed with Paul on 29 Nov 2026; Stages 1 and 2 done, Stage 3 under way.
+added, aiming at a 2.1.0 release. Agreed with Paul on 29 Nov 2026; Stages 1–3 done; 2.1.0 tagged locally, waiting for Paul's OK to push.
 
 ## Goal
 
@@ -47,7 +47,7 @@ per-app ingest token, and shows users only fixed, harmless messages.
 - [x] #875: keep the `Playgrounds` import and `#Playground` block out of release builds. The fix is in
       obfuscate (`CLI/obfuscate`, its own repo and release), then regenerate `Secrets.swift` here (obfuscate #1064)
 
-### Stage 2: The form and the report (2.1.0)
+### Stage 2: The form and the report (2.1.0) ✅ 2026-11-29
 
 - [x] #1063: host details. `FeedbackDetail(label:value:)` and an optional `details` closure on
       `configure(bundle:details:)`, shown in `FeedbackMetadataFooter` and appended to the body by
@@ -59,7 +59,7 @@ per-app ingest token, and shows users only fixed, harmless messages.
       references are neutralised in the title and body. Closed on Paul's decision; images, links and
       HTML are left alone. Stage 3's Readme records it
 
-### Stage 3: The Readme for integrators
+### Stage 3: The Readme for integrators ✅ 2026-11-29
 
 - [x] #873: an "Upgrading from 1.x" section, including revoking any token that was ever in source
 - [x] #874: say that 2.x only works with Xerodonia's relay, and tokens come from Xerodonia
@@ -70,7 +70,8 @@ per-app ingest token, and shows users only fixed, harmless messages.
 
 ### Stage 4: Release 2.1.0
 
-- [ ] Changelog with `--version 2.1.0`, commit, annotated tag `2.1.0`, push: each with Paul's OK
+- [x] Readme front matter to 2.1.0, changelog with `--version 2.1.0`, commit, annotated tag `2.1.0`
+- [ ] Push `main` and the tag (with Paul's OK): that's what releases it to hosts
 
 ### Stage 5: Host apps move to 2.x
 
