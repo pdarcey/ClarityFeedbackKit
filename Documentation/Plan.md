@@ -3,7 +3,7 @@
 Written on 17 Nov 2026, when the docs moved into `Documentation/` (#901). The package was built and
 hardened before it had a plan of its own; that work is summarised under "Done". Revised on 29 Nov
 2026: #256, #434 and #435 closed; #986, #1054, #1055 and the kit's part of Borderstamp #1062 (#1063)
-added, aiming at a 2.1.0 release. Agreed with Paul on 29 Nov 2026; Stages 1–3 done; 2.1.0 tagged locally, waiting for Paul's OK to push.
+added, aiming at a 2.1.0 release. Agreed with Paul on 29 Nov 2026; Stages 1–3 done; 2.1.0 released (tagged and pushed 29 Nov 2026). Stage 5 (host apps) next.
 
 ## Goal
 
@@ -71,7 +71,7 @@ per-app ingest token, and shows users only fixed, harmless messages.
 ### Stage 4: Release 2.1.0
 
 - [x] Readme front matter to 2.1.0, changelog with `--version 2.1.0`, commit, annotated tag `2.1.0`
-- [ ] Push `main` and the tag (with Paul's OK): that's what releases it to hosts
+- [x] Push `main` and the tag (29 Nov 2026, Paul's OK)
 
 ### Stage 5: Host apps move to 2.x
 
