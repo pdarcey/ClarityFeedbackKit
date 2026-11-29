@@ -11,7 +11,7 @@ import Foundation
 /// or the network says — which could name the GitHub repo, or the relay's URL — reaches
 /// them (#680).
 enum SubmissionError: Error, LocalizedError, Sendable, Equatable {
-    /// ``ClarityFeedback/configure(bundle:)`` hasn't succeeded.
+    /// ``ClarityFeedback/configure(bundle:details:)`` hasn't succeeded.
     case notConfigured
     /// The request couldn't be built.
     case encoding(String)

@@ -9,15 +9,14 @@ import SwiftUI
 /// ``ReportIssueView``'s body content: the editable ``ReportForm`` while idle/submitting/
 /// failed, or ``SubmissionSuccessView`` once a submission has succeeded.
 struct ReportIssueContent: View {
-    @Binding var title: String
-    @Binding var description: String
+    @Binding var draft: ReportDraft
     let submissionState: SubmissionState
 
     var body: some View {
         if submissionState == .succeeded {
             SubmissionSuccessView()
         } else {
-            ReportForm(title: $title, description: $description, submissionState: submissionState)
+            ReportForm(draft: $draft, submissionState: submissionState)
         }
     }
 }

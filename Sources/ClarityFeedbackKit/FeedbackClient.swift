@@ -36,16 +36,18 @@ struct FeedbackClient: Sendable {
         session is NoRedirectSession
     }
 
-    /// Submits a report. Returns the created GitHub issue's URL on success.
+    /// Submits a report, with the host app's details (read now) added to the end of `body`.
+    /// Returns the created GitHub issue's URL on success.
     func submit(title: String, body: String) async throws(SubmissionError) -> URL {
         guard let configuration = configurationProvider() else {
             logger.error("Feedback submitted before ClarityFeedback.configure() succeeded.")
             throw .notConfigured
         }
 
+        let details = await configuration.details()
         let submission = FeedbackSubmission(
             title: title,
-            body: body,
+            body: ReportBody.text(description: body, details: details),
             appVersion: DeviceInfo.appVersion,
             osVersion: DeviceInfo.osVersion,
             deviceModel: DeviceInfo.deviceModel

@@ -10,8 +10,8 @@ import Synchronization
 
 private let logger = Logger(subsystem: "com.xerodonia.ClarityFeedbackKit", category: "ClarityFeedback")
 
-/// The SDK's single configuration point. Call ``configure(bundle:)`` once, early in app
-/// launch, before presenting ``ReportIssueView``.
+/// The SDK's single configuration point. Call ``configure(bundle:details:)`` once, early in
+/// app launch, before presenting ``ReportIssueView``.
 ///
 /// Nothing secret is passed in code (#255, 2.0.0):
 /// - the relay's endpoint comes from the package's obfuscated `Secrets.ingestURL`;
@@ -30,11 +30,25 @@ public enum ClarityFeedback {
     /// The Info.plist key that holds this app's ingest token.
     public static let appTokenInfoPlistKey = "ClarityFeedbackAppToken"
 
-    /// One app's relay endpoint + ingest token. Not exposed publicly — callers only ever
-    /// set this via ``configure(bundle:)`` and never read it back directly.
+    /// One app's relay endpoint, ingest token and extra details. Not exposed publicly —
+    /// callers only ever set this via ``configure(bundle:details:)`` and never read it back
+    /// directly.
     struct Configuration: Sendable {
         let ingestURL: URL
         let appToken: String
+        /// Reads the host app's ``FeedbackDetail``s; called each time they're shown or sent.
+        let details: @MainActor @Sendable () -> [FeedbackDetail]
+
+        /// Creates a configuration, with no extra details by default.
+        init(
+            ingestURL: URL,
+            appToken: String,
+            details: @escaping @MainActor @Sendable () -> [FeedbackDetail] = { [] }
+        ) {
+            self.ingestURL = ingestURL
+            self.appToken = appToken
+            self.details = details
+        }
     }
 
     private static let storage = Mutex<Configuration?>(nil)
@@ -45,23 +59,44 @@ public enum ClarityFeedback {
     /// If the token is missing (for example, a build without the `.xcconfig`), feedback stays
     /// unconfigured and a warning is logged, rather than crashing. Check ``isConfigured`` to
     /// decide whether to show your "Report a Bug" entry point.
-    /// - Parameter bundle: The bundle whose Info.plist holds the token. Defaults to the app's.
+    ///
+    /// ```swift
+    /// ClarityFeedback.configure(details: {
+    ///     [FeedbackDetail(label: "Region data", value: RegionData.version)]
+    /// })
+    /// ```
+    /// - Parameters:
+    ///   - bundle: The bundle whose Info.plist holds the token. Defaults to the app's.
+    ///   - details: Extra details to show in the form and add to every report (2.1.0, #1063).
+    ///     It's called on the main actor each time the form appears and each time a report is
+    ///     sent, so it can return current values. Up to 10 are sent, with labels cut to 50
+    ///     characters and values to 100; blank ones are skipped. Defaults to none.
     /// - Returns: `true` if the SDK is now configured.
     @discardableResult
-    public static func configure(bundle: Bundle = .main) -> Bool {
+    public static func configure(
+        bundle: Bundle = .main,
+        details: @escaping @MainActor @Sendable () -> [FeedbackDetail] = { [] }
+    ) -> Bool {
         configure(
             appToken: bundle.object(forInfoDictionaryKey: appTokenInfoPlistKey) as? String,
-            ingestURL: { try Secrets.ingestURL }
+            ingestURL: { try Secrets.ingestURL },
+            details: details
         )
     }
 
-    /// The testable core of ``configure(bundle:)``: validates both values, then stores them.
+    /// The testable core of ``configure(bundle:details:)``: validates both values, then
+    /// stores them with the details.
     /// - Parameters:
     ///   - appToken: The Info.plist value, if any.
     ///   - ingestURL: Reads the relay's endpoint (`Secrets.ingestURL` in the app).
+    ///   - details: Reads the host app's extra details.
     /// - Returns: `true` if both values were usable and are now stored.
     @discardableResult
-    static func configure(appToken: String?, ingestURL: () throws -> String) -> Bool {
+    static func configure(
+        appToken: String?,
+        ingestURL: () throws -> String,
+        details: @escaping @MainActor @Sendable () -> [FeedbackDetail] = { [] }
+    ) -> Bool {
         guard let token = usableToken(appToken) else {
             logger.warning(
                 """
@@ -87,7 +122,7 @@ public enum ClarityFeedback {
             storage.withLock { $0 = nil }
             return false
         }
-        storage.withLock { $0 = Configuration(ingestURL: url, appToken: token) }
+        storage.withLock { $0 = Configuration(ingestURL: url, appToken: token, details: details) }
         return true
     }
 
@@ -101,7 +136,7 @@ public enum ClarityFeedback {
         return trimmed
     }
 
-    /// `true` once ``configure(bundle:)`` has succeeded. `ReportIssueView` doesn't check
+    /// `true` once ``configure(bundle:details:)`` has succeeded. `ReportIssueView` doesn't check
     /// this itself — a submission before configuration fails with a short "isn't set up"
     /// message — so host apps should use it to decide whether to show the entry point at all.
     public static var isConfigured: Bool {
@@ -110,5 +145,11 @@ public enum ClarityFeedback {
 
     static var configuration: Configuration? {
         storage.withLock { $0 }
+    }
+
+    /// The host app's details right now, or none when the SDK isn't configured.
+    @MainActor
+    static var currentDetails: [FeedbackDetail] {
+        configuration?.details() ?? []
     }
 }

@@ -165,6 +165,38 @@ struct FeedbackClientTests {
         #expect(FeedbackClient().usesNoRedirectSession)
     }
 
+    @Test("Adds the host's details to the body, reading them each time a report is sent")
+    func sendsCurrentDetails() async throws {
+        let stub = StubURLRequestPerforming()
+        let successBody = try JSONEncoder().encode(
+            FeedbackSubmissionResponse(
+                succeeded: true, url: "https://github.com/pdarcey/Clarity/issues/1", number: 1, error: nil
+            )
+        )
+        stub.result = .success((successBody, response(status: 201)))
+        let version = DetailSource(value: "2026.11.1")
+        let configuration = ClarityFeedback.Configuration(
+            ingestURL: testConfiguration.ingestURL,
+            appToken: testConfiguration.appToken,
+            details: { [FeedbackDetail(label: "Region data", value: version.value)] }
+        )
+        let client = FeedbackClient(session: stub, configurationProvider: { configuration })
+
+        _ = try await client.submit(title: "Bug", body: "It broke")
+        let first = try JSONDecoder().decode(
+            FeedbackSubmission.self, from: try #require(stub.lastRequest?.httpBody)
+        )
+        #expect(first.body == "It broke\n\n---\n**Region data:** `2026.11.1`")
+
+        await MainActor.run { version.value = "2026.11.2" }
+        _ = try await client.submit(title: "Bug", body: "It broke")
+        let second = try JSONDecoder().decode(
+            FeedbackSubmission.self, from: try #require(stub.lastRequest?.httpBody)
+        )
+        #expect(second.body.hasSuffix("`2026.11.2`"))
+        #expect(second.title == "Bug")
+    }
+
     @Test(
         "The real network path uses a private session that keeps nothing, not URLSession.shared",
         .clarity(899, "Submissions used URLSession.shared")

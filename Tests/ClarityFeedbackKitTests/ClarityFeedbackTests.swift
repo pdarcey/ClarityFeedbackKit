@@ -71,6 +71,20 @@ struct ClarityFeedbackTests {
 
         #expect(stub.lastRequest?.value(forHTTPHeaderField: "Authorization") == "Bearer test-ingest-token")
     }
+
+    @Test("configure stores the host's details, and there are none when it isn't configured")
+    @MainActor
+    func configureStoresDetails() {
+        let relay = relay
+        let detail = FeedbackDetail(label: "Region data", value: "2026.11.2")
+        let configured = ClarityFeedback.configure(appToken: "a-token", ingestURL: { relay }, details: { [detail] })
+        #expect(configured)
+        #expect(ClarityFeedback.currentDetails == [detail])
+
+        let unconfigured = ClarityFeedback.configure(appToken: nil, ingestURL: { relay }, details: { [detail] })
+        #expect(!unconfigured)
+        #expect(ClarityFeedback.currentDetails.isEmpty)
+    }
 }
 
 /// A class in the test bundle, to find that bundle.

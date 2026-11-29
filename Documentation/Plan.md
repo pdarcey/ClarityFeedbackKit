@@ -3,7 +3,7 @@
 Written on 17 Nov 2026, when the docs moved into `Documentation/` (#901). The package was built and
 hardened before it had a plan of its own; that work is summarised under "Done". Revised on 29 Nov
 2026: #256, #434 and #435 closed; #986, #1054, #1055 and the kit's part of Borderstamp #1062 (#1063)
-added, aiming at a 2.1.0 release. Agreed with Paul on 29 Nov 2026; Stage 1 is under way.
+added, aiming at a 2.1.0 release. Agreed with Paul on 29 Nov 2026; Stage 1 done, Stage 2 under way.
 
 ## Goal
 
@@ -24,11 +24,12 @@ per-app ingest token, and shows users only fixed, harmless messages.
 | Docs | In `Documentation/`, like every other repo (#901) | 2026-11-17 |
 | #256, #434, #435 | Closed by Paul: the HTTPS check shipped in 2.0.0, the link is gone, and the global-config tests are in one `.serialized` suite | 2026-11-29 |
 | Host details in reports (Borderstamp #1062) | `configure` takes optional label/value details, read when a report is sent, shown in the footer and appended to the body text, so the relay doesn't change. Kit side is #1063, released as 2.1.0 with Paul's OK | 2026-11-29 |
-| #1054 (relay escaping) | Stays in this plan, done in `clarity-feedback-relay` | 2026-11-29 |
 | #875 (obfuscate) | Fixed in obfuscate in this session, then `Secrets.swift` regenerated | 2026-11-29 |
 | #986 wording and limits | "Don't include passwords or personal information. Your report is sent to the developer." Title ~256, description ~60,000 | 2026-11-29 |
 | #1063 API | `configure(details: { [FeedbackDetail(label:value:)] })`, `FeedbackDetail` public; details appended to the body under a `---` line | 2026-11-29 |
 | Releases | One 2.1.0 for everything; no 2.0.1 | 2026-11-29 |
+| #1054 outcome | Option 1: close it as done by the relay; don't strip images, links or HTML (camo proxies images, and Paul reads every report) | 2026-11-29 |
+| Detail and description caps | Labels ≤ 50, values ≤ 100, at most 10 details; description ≤ 58,000 (UTF-16), so the body always fits the relay's 60,000 | 2026-11-29 |
 
 ## Done
 
@@ -38,7 +39,7 @@ per-app ingest token, and shows users only fixed, harmless messages.
 
 ## Stages
 
-### Stage 1: The 15 Nov audit's security findings (under way)
+### Stage 1: The 15 Nov audit's security findings ✅ 2026-11-29
 
 - [x] #899: an ephemeral session of its own, not `URLSession.shared` (no cookies, credential store or
       cache), with a test that the default session isn't `.shared`
@@ -48,14 +49,15 @@ per-app ingest token, and shows users only fixed, harmless messages.
 
 ### Stage 2: The form and the report (2.1.0)
 
-- [ ] #1063: host details. A public type for one detail (label, value), an optional `details` closure
-      on `configure(bundle:)`, shown in `FeedbackMetadataFooter` and appended to the body. Tests
-- [ ] #986: a short fixed privacy line on the form, and length limits on title (~256) and description
-      (~60,000, leaving room for the appended details under GitHub's 65,536), with Submit disabled
-      and a count shown when over. Tests for the limits
-- [ ] #1054: reporters' text can't @mention or cross-reference on GitHub. The fix is in
-      `clarity-feedback-relay` (escape `@` and `#`, or fence the body), with a relay test; this kit's
-      Readme records it
+- [x] #1063: host details. `FeedbackDetail(label:value:)` and an optional `details` closure on
+      `configure(bundle:details:)`, shown in `FeedbackMetadataFooter` and appended to the body by
+      `ReportBody`. Tests
+- [x] #986: the privacy line under the form's first section, and length limits in `ReportDraft`: title
+      256, description 58,000 (UTF-16, as the relay counts, so the description plus the capped details
+      fits the relay's 60,000). Over a limit, Submit is disabled and the count is shown. Tests
+- [x] #1054: already done by the relay (relay #259, live 13 Nov 2026): @mentions and `owner/repo#N`
+      references are neutralised in the title and body. Closed on Paul's decision; images, links and
+      HTML are left alone. Stage 3's Readme records it
 
 ### Stage 3: The Readme for integrators
 
