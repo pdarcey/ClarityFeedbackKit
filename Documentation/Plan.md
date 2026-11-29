@@ -3,7 +3,7 @@
 Written on 17 Nov 2026, when the docs moved into `Documentation/` (#901). The package was built and
 hardened before it had a plan of its own; that work is summarised under "Done". Revised on 29 Nov
 2026: #256, #434 and #435 closed; #986, #1054, #1055 and the kit's part of Borderstamp #1062 (#1063)
-added, aiming at a 2.1.0 release. Agreed with Paul on 29 Nov 2026; Stage 1 done, Stage 2 under way.
+added, aiming at a 2.1.0 release. Agreed with Paul on 29 Nov 2026; Stages 1 and 2 done, Stage 3 under way.
 
 ## Goal
 
@@ -61,11 +61,11 @@ per-app ingest token, and shows users only fixed, harmless messages.
 
 ### Stage 3: The Readme for integrators
 
-- [ ] #873: an "Upgrading from 1.x" section, including revoking any token that was ever in source
-- [ ] #874: say that 2.x only works with Xerodonia's relay, and tokens come from Xerodonia
-- [ ] #1055: warn that only the literal `$(CLARITY_FEEDBACK_APP_TOKEN)` goes in the Info tab or Build
+- [x] #873: an "Upgrading from 1.x" section, including revoking any token that was ever in source
+- [x] #874: say that 2.x only works with Xerodonia's relay, and tokens come from Xerodonia
+- [x] #1055: warn that only the literal `$(CLARITY_FEEDBACK_APP_TOKEN)` goes in the Info tab or Build
       Settings, and suggest a `git grep` check before committing
-- [ ] Document 2.1.0: details (#1063), the privacy line and limits (#986), the logging privacy (#900);
+- [x] Document 2.1.0: details (#1063), the privacy line and limits (#986), the logging privacy (#900);
       update the public-API line here and in `CLAUDE.md`
 
 ### Stage 4: Release 2.1.0

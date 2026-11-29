@@ -47,9 +47,10 @@ integration instructions, including how a host app should supply that token.
   hosts use a sheet. Don't "fix" this to a single code path. The README
   tells consumers about the `dismissWindow()` dependency, so keep it in step
   if the dismiss handling ever changes.
-- The public surface is deliberately just `ClarityFeedback.configure(bundle:)`
-  (called as `configure()`), `ClarityFeedback.isConfigured`,
-  `ClarityFeedback.appTokenInfoPlistKey`, and `ReportIssueView` (its `init()`).
+- The public surface is deliberately just `ClarityFeedback.configure(bundle:details:)`
+  (called as `configure()` or `configure(details:)`), `ClarityFeedback.isConfigured`,
+  `ClarityFeedback.appTokenInfoPlistKey`, `FeedbackDetail` (2.1.0, #1063) and
+  `ReportIssueView` (its `init()`).
   Everything else — including `FeedbackClient`, `SubmissionError` and
   `Secrets` — is `internal`. Keep `Readme.md`'s "entire public API" line in
   sync if this ever changes.
@@ -67,6 +68,19 @@ integration instructions, including how a host app should supply that token.
   12 Nov 2026). Diagnostics go in the associated values and the log.
 - **Redirects are refused** (`NoRedirectSession` + `NoRedirectDelegate`,
   #679). Any 3xx is `SubmissionError.redirected`.
+- **Never `URLSession.shared`** (#899): `NoRedirectSession.privateSession` is the
+  kit's own ephemeral session with no cookies, credential store or cache, so a
+  host's registered `URLProtocol`s can't see the token or the report.
+- **Text from the relay or the network is logged `.private`** (#900); only
+  status codes are public.
+- **Host details go in the body, not a new wire field** (#1063): `ReportBody`
+  appends them under `---`, so the relay doesn't change. Lengths are counted
+  in UTF-16 because the relay (JavaScript) does. `ReportDraft`'s 58,000
+  description limit plus `ReportBody`'s caps (10 details, labels ≤ 50, values
+  ≤ 100) must stay within the relay's 60,000 body limit; a test checks the sum.
+- **Mentions are the relay's job** (relay #259, #1054 here): it neutralises
+  `@mentions` and `owner/repo#N`. Images, links and HTML are left alone (Paul,
+  29 Nov 2026).
 - Swift Testing (not XCTest), matching the rest of this ecosystem
   (`ClarityStorage`, Clarity itself).
 - Logging via `OSLog`/`Logger` (subsystem
@@ -125,8 +139,9 @@ swiftlint
   configuration lives in the `.serialized` `ClarityFeedback` suite, using the
   internal `configure(appToken:ingestURL:)`.
 - Host apps consume this package **by URL**
-  (`https://github.com/pdarcey/ClarityFeedbackKit`, `from: "1.0.0"`, or
-  `"2.0.0"` once a host moves to the no-arguments `configure()`), and
+  (`https://github.com/pdarcey/ClarityFeedbackKit`, `from: "1.0.0"` for hosts
+  still on 1.x, `"2.0.0"` for the no-arguments `configure()`, or `"2.1.0"` for
+  `details:`), and
   SemVer tags are the release mechanism.
   Pushing to `main` alone doesn't ship anything to hosts. A change to
   `Sources/` only reaches them once a new tag is cut, and any change to the

@@ -2,7 +2,7 @@
 name: ClarityFeedbackKit
 description: A tiny Swift package that lets an app's users send a bug report or idea straight to the developer as a GitHub issue, which Clarity then imports automatically.
 version: "2.0.0"
-readmeUpdated: 2026-11-22
+readmeUpdated: 2026-11-29
 tags:
   - Package
 ---
@@ -21,8 +21,15 @@ Your app + ClarityFeedbackKit  →  clarity-feedback-relay  →  GitHub Issues  
 ```
 
 The SDK never talks to GitHub directly and never holds a GitHub credential —
-it POSTs to a relay you control, using a per-app **ingest token** (like a
-Sentry DSN). See `clarity-feedback-relay`'s README for how to issue tokens.
+it POSTs to Xerodonia's relay, using a per-app **ingest token** (like a
+Sentry DSN).
+
+> [!IMPORTANT]
+> Since 2.0.0 the relay's address is built into the package, so the kit only
+> works with **Xerodonia's** Clarity Feedback Relay, and ingest tokens are
+> issued by Xerodonia. Don't deploy your own relay and put its token in your
+> app: the kit would send that token, and your users' reports, to Xerodonia's
+> relay, not yours.
 
 <br clear="left">
 
@@ -36,7 +43,7 @@ Add it by URL (in Xcode: File › Add Package Dependencies…, or in a
 `Package.swift`):
 
 ```swift
-.package(url: "https://github.com/pdarcey/ClarityFeedbackKit", from: "2.0.0")
+.package(url: "https://github.com/pdarcey/ClarityFeedbackKit", from: "2.1.0")
 ```
 
 Then add the `ClarityFeedbackKit` library product to your **app** target.
@@ -72,7 +79,27 @@ URL that isn't `https`.
 it again replaces the previous values, and a call that fails leaves feedback
 unconfigured.
 
-Then present the ready-made form from anywhere. `ReportIssueView` closes itself
+### Adding your own details to every report
+
+Since 2.1.0, `configure` can also take details of your own, such as the
+version of the data your app uses. They're shown in the form's "Included
+automatically" section and added to the end of every report:
+
+```swift
+ClarityFeedback.configure(details: {
+    [FeedbackDetail(label: "Region data", value: RegionDataService.info.dataVersion)]
+})
+```
+
+The closure runs on the main actor each time the form appears and each time a
+report is sent, so it can return current values. Up to 10 details are sent,
+each on one line, with labels cut to 50 characters and values to 100; blank
+ones are skipped. Never put anything secret or personal in one: it ends up in
+the GitHub issue.
+
+### Showing the form
+
+Present the ready-made form from anywhere. `ReportIssueView` closes itself
 (Cancel/Done) using whatever dismissal mechanism matches how it's presented, so
 present it the idiomatic way for each platform rather than a single `.sheet`
 everywhere — a sheet reads as a modal interruption on macOS, where a
@@ -101,9 +128,9 @@ On macOS, the form's Cancel and Done buttons close it with `dismissWindow()`,
 which is made for a window scene, not a sheet. Present it in its own `Window`
 as shown above. On iOS they use `dismiss()`, which is what closes a sheet.
 
-That's the entire public API: `ClarityFeedback.configure(bundle:)` (call it as
-`configure()`), `ClarityFeedback.isConfigured`, `ClarityFeedback.appTokenInfoPlistKey`
-and `ReportIssueView`.
+That's the entire public API: `ClarityFeedback.configure(bundle:details:)` (call
+it as `configure()`, or `configure(details:)`), `ClarityFeedback.isConfigured`,
+`ClarityFeedback.appTokenInfoPlistKey`, `FeedbackDetail` and `ReportIssueView`.
 
 ### Setting up the ingest token
 
@@ -111,7 +138,7 @@ Every host app gets its token from an `.xcconfig` that is **never committed**.
 There's no way to pass the token in code (since 2.0.0), so it can't end up in
 source or git history.
 
-1. Ask whoever runs the relay for this app's ingest token.
+1. Ask Xerodonia for this app's ingest token.
 2. Create `Secrets.xcconfig` next to the project, and add it to `.gitignore`:
 
    ```
@@ -137,6 +164,19 @@ source or git history.
 4. Add the Info.plist key `ClarityFeedbackAppToken` (a String) with the value
    `$(CLARITY_FEEDBACK_APP_TOKEN)`. Or, with a generated Info.plist, add the
    build setting `INFOPLIST_KEY_ClarityFeedbackAppToken = $(CLARITY_FEEDBACK_APP_TOKEN)`.
+
+   > [!WARNING]
+   > Type exactly `$(CLARITY_FEEDBACK_APP_TOKEN)` here, never the token itself.
+   > The Info tab and Build Settings are saved in files you commit
+   > (`Info.plist`, `project.pbxproj`), so a real token typed there ends up in
+   > git history. The token goes **only** in `Secrets.xcconfig`. Before you
+   > commit, check:
+   >
+   > ```bash
+   > git grep -n ClarityFeedbackAppToken
+   > ```
+   >
+   > Every match should show `$(CLARITY_FEEDBACK_APP_TOKEN)`, not a token.
 5. Call `ClarityFeedback.configure()` at launch.
 
 A build without `Secrets.xcconfig` (say, a fresh clone, or CI without the
@@ -161,11 +201,37 @@ relay rate-limits it and can revoke it per app, and no GitHub credential is
 ever in a host app. The relay URL in `Secrets.swift` is only obfuscated too,
 and this repo is public, so treat the URL as discoverable.
 
+### Upgrading from 1.x
+
+1.x took the relay URL and the token in code:
+`ClarityFeedback.configure(ingestURL:appToken:)`. 2.0.0 removed that, so a
+token can never be written into source again.
+
+1. Change the package requirement to `from: "2.1.0"`.
+2. Set up the token as in "Setting up the ingest token" above.
+3. Replace the `configure(ingestURL:appToken:)` call with `configure()`, and
+   delete the old URL and token from your code (and from any `Secrets.swift`
+   you made just for them).
+4. **If the token was ever in a committed file, ask Xerodonia to revoke it and
+   issue a new one.** Deleting it from your code doesn't remove it from git
+   history, so the old token stays usable until it's revoked. Put the new one
+   in `Secrets.xcconfig`.
+
 ## What it does
 
-`ReportIssueView` is a title + description form. On submit, it POSTs
-`{title, body, appVersion, osVersion, deviceModel}` to the configured relay
-URL with `Authorization: Bearer <ingest token>`, then shows either a simple
+`ReportIssueView` is a title + description form. Under them, it tells the
+reporter: "Don't include passwords or personal information. Your report is
+sent to the developer." If your issues repo is public, reports are public too,
+so think about whether that's enough for your users.
+
+The title can be up to 256 characters and the description up to 58,000
+(counted as the relay counts them, in UTF-16), which leaves room for your
+details within the relay's 60,000-character limit. Over a limit, Submit is
+disabled and the field shows its length and the limit.
+
+On submit, it POSTs `{title, body, appVersion, osVersion, deviceModel}` to the
+relay with `Authorization: Bearer <ingest token>`, where `body` is the
+description followed by your details (if any), then shows either a simple
 "Thanks for the report!" confirmation, or an inline error with the option
 to retry (there's no automatic retry or offline queue yet — if the POST
 fails, the user sees why and can try again).
@@ -177,6 +243,19 @@ hasn't succeeded; and "The feedback service couldn’t accept your report right
 now. Try again later." for anything else, including the relay's rate limit.
 The relay's own `error` text and the network error go to the log (category
 `FeedbackClient`), never to the user, so nothing can reveal the GitHub repo.
+They're logged as private (since 2.1.0, #900): Console shows `<private>`
+unless the device is set up to reveal private data. HTTP status codes are
+public.
+
+Reports go through the kit's own ephemeral `URLSession` (since 2.1.0, #899),
+not `URLSession.shared`. It stores no cookies, credentials or cache, and a
+`URLProtocol` that your app or another SDK registers never sees the token or
+the report.
+
+The relay neutralises `@mentions` and `owner/repo#12` references in the title
+and body (relay #259, #1054 here), so a report can't notify anyone or link to
+another repo's issues. Images, links and other Markdown in the description are
+left as they are.
 
 Redirects are refused (#679): the report and token only ever go to the
 relay's URL. A 3xx from the relay is a failure, and its `Location` is logged.
