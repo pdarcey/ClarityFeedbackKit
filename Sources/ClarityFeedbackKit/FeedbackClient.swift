@@ -58,7 +58,7 @@ struct FeedbackClient: Sendable {
         do {
             request.httpBody = try JSONEncoder().encode(submission)
         } catch {
-            logger.error("Couldn't encode the submission: \(error.localizedDescription, privacy: .public)")
+            logger.error("Couldn't encode the submission: \(error.localizedDescription, privacy: .private)")
             throw .encoding(error.localizedDescription)
         }
 
@@ -67,7 +67,7 @@ struct FeedbackClient: Sendable {
         do {
             (data, response) = try await session.data(for: request)
         } catch {
-            logger.error("Feedback submission network error: \(error.localizedDescription, privacy: .public)")
+            logger.error("Feedback submission network error: \(error.localizedDescription, privacy: .private)")
             throw .network(error.localizedDescription)
         }
         return try issueURL(from: data, response: response)
@@ -87,7 +87,7 @@ struct FeedbackClient: Sendable {
             let location = httpResponse.value(forHTTPHeaderField: "Location")
             let target = location ?? "nowhere"
             logger.error(
-                "The relay redirected (HTTP \(httpResponse.statusCode)) to \(target, privacy: .public); not followed."
+                "The relay redirected (HTTP \(httpResponse.statusCode)) to \(target, privacy: .private); not followed."
             )
             throw .redirected(status: httpResponse.statusCode, location: location)
         }
@@ -101,7 +101,7 @@ struct FeedbackClient: Sendable {
               let urlString = decoded.url, let url = URL(string: urlString) else {
             let detail = decoded.error ?? "Rejected without a message."
             logger.warning(
-                "Feedback submission rejected (HTTP \(httpResponse.statusCode)): \(detail, privacy: .public)"
+                "Feedback submission rejected (HTTP \(httpResponse.statusCode)): \(detail, privacy: .private)"
             )
             throw .server(status: httpResponse.statusCode, detail: detail)
         }

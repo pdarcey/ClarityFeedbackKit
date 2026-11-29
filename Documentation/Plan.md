@@ -1,8 +1,9 @@
 # ClarityFeedbackKit: Plan
 
 Written on 17 Nov 2026, when the docs moved into `Documentation/` (#901). The package was built and
-hardened before it had a plan of its own; that work is summarised under "Done". The next stage is
-not started.
+hardened before it had a plan of its own; that work is summarised under "Done". Revised on 29 Nov
+2026: #256, #434 and #435 closed; #986, #1054, #1055 and the kit's part of Borderstamp #1062 (#1063)
+added, aiming at a 2.1.0 release. Agreed with Paul on 29 Nov 2026; Stage 1 is under way.
 
 ## Goal
 
@@ -21,37 +22,63 @@ per-app ingest token, and shows users only fixed, harmless messages.
 | Platforms | macOS 26 and iOS 26, matching Clarity's floor, not the usual 27 (`CLAUDE.md`) | 2026-11-12 |
 | ClarityTesting | Linked into the test target, by URL | 2026-11-17 |
 | Docs | In `Documentation/`, like every other repo (#901) | 2026-11-17 |
+| #256, #434, #435 | Closed by Paul: the HTTPS check shipped in 2.0.0, the link is gone, and the global-config tests are in one `.serialized` suite | 2026-11-29 |
+| Host details in reports (Borderstamp #1062) | `configure` takes optional label/value details, read when a report is sent, shown in the footer and appended to the body text, so the relay doesn't change. Kit side is #1063, released as 2.1.0 with Paul's OK | 2026-11-29 |
+| #1054 (relay escaping) | Stays in this plan, done in `clarity-feedback-relay` | 2026-11-29 |
+| #875 (obfuscate) | Fixed in obfuscate in this session, then `Secrets.swift` regenerated | 2026-11-29 |
+| #986 wording and limits | "Don't include passwords or personal information. Your report is sent to the developer." Title ~256, description ~60,000 | 2026-11-29 |
+| #1063 API | `configure(details: { [FeedbackDetail(label:value:)] })`, `FeedbackDetail` public; details appended to the body under a `---` line | 2026-11-29 |
+| Releases | One 2.1.0 for everything; no 2.0.1 | 2026-11-29 |
 
 ## Done
 
 - 1.0.0: the form, the client and the relay contract (Aug–Oct 2026).
 - 2.0.0 (tagged and pushed 12 Nov 2026): #679, #680, #255 and #257.
+- #256, #434, #435 closed (29 Nov 2026).
 
 ## Stages
 
-### Stage 1: The 15 Nov audit's findings, and older security issues (not started)
+### Stage 1: The 15 Nov audit's security findings (under way)
 
-- [ ] #899: an ephemeral session of its own, not `URLSession.shared`
-- [ ] #900: log the relay's error text and redirect `Location` as private
-- [ ] #256: refuse a non-`https` relay URL (the response-URL half went with #434)
-- [ ] #875: keep the `Playgrounds` import and `#Playground` block out of release builds (a fix in
-      obfuscate, then regenerate `Secrets.swift`)
-- [ ] #435: the two suites that race on the global configuration
+- [x] #899: an ephemeral session of its own, not `URLSession.shared` (no cookies, credential store or
+      cache), with a test that the default session isn't `.shared`
+- [x] #900: log the relay's error text and redirect `Location` as `.private`; the status code stays public
+- [x] #875: keep the `Playgrounds` import and `#Playground` block out of release builds. The fix is in
+      obfuscate (`CLI/obfuscate`, its own repo and release), then regenerate `Secrets.swift` here (obfuscate #1064)
 
-### Stage 2: The Readme for integrators
+### Stage 2: The form and the report (2.1.0)
+
+- [ ] #1063: host details. A public type for one detail (label, value), an optional `details` closure
+      on `configure(bundle:)`, shown in `FeedbackMetadataFooter` and appended to the body. Tests
+- [ ] #986: a short fixed privacy line on the form, and length limits on title (~256) and description
+      (~60,000, leaving room for the appended details under GitHub's 65,536), with Submit disabled
+      and a count shown when over. Tests for the limits
+- [ ] #1054: reporters' text can't @mention or cross-reference on GitHub. The fix is in
+      `clarity-feedback-relay` (escape `@` and `#`, or fence the body), with a relay test; this kit's
+      Readme records it
+
+### Stage 3: The Readme for integrators
 
 - [ ] #873: an "Upgrading from 1.x" section, including revoking any token that was ever in source
-- [ ] #874: say that 2.0.0 only works with Xerodonia's relay
+- [ ] #874: say that 2.x only works with Xerodonia's relay, and tokens come from Xerodonia
+- [ ] #1055: warn that only the literal `$(CLARITY_FEEDBACK_APP_TOKEN)` goes in the Info tab or Build
+      Settings, and suggest a `git grep` check before committing
+- [ ] Document 2.1.0: details (#1063), the privacy line and limits (#986), the logging privacy (#900);
+      update the public-API line here and in `CLAUDE.md`
 
-### Stage 3: Host apps move to 2.0.0
+### Stage 4: Release 2.1.0
+
+- [ ] Changelog with `--version 2.1.0`, commit, annotated tag `2.1.0`, push: each with Paul's OK
+
+### Stage 5: Host apps move to 2.x
 
 - [ ] Each host app adds the `.xcconfig` and the `ClarityFeedbackAppToken` key, then calls
       `configure()`. The first real submission also proves the relay end to end (relay #451).
       The base configuration is a committed `<App>.xcconfig` that does `#include? "Secrets.xcconfig"`,
       never `Secrets.xcconfig` itself, or a clone without the secret can't build (Readme, 18 Nov 2026).
       - [x] RomanX (18 Nov 2026, RomanX #941 and #945)
-      - [ ] Blueprint, Borderstamp (both still on the 1.x `configure(ingestURL:appToken:)`)
-- [ ] #434: Paul's check of the success screen in a host app
+      - [ ] Borderstamp: Borderstamp #1062 steps 1 and 3 (move to 2.1.0, pass "Region data: <dataVersion>")
+      - [ ] Blueprint (still on the 1.x `configure(ingestURL:appToken:)`)
 
 ## Later
 

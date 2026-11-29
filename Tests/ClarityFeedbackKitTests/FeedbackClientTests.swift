@@ -166,6 +166,21 @@ struct FeedbackClientTests {
     }
 
     @Test(
+        "The real network path uses a private session that keeps nothing, not URLSession.shared",
+        .clarity(899, "Submissions used URLSession.shared")
+    )
+    func realSessionIsPrivateAndEphemeral() {
+        let session = NoRedirectSession().session
+        #expect(session !== URLSession.shared)
+        let configuration = session.configuration
+        #expect(configuration.httpCookieStorage == nil)
+        #expect(!configuration.httpShouldSetCookies)
+        #expect(configuration.urlCredentialStorage == nil)
+        #expect(configuration.urlCache == nil)
+        #expect(configuration.requestCachePolicy == .reloadIgnoringLocalCacheData)
+    }
+
+    @Test(
         "Users only ever see a fixed message, never the relay's or the network's text",
         .clarity(680, "Relay and network error text shown to users"),
         arguments: [
