@@ -293,6 +293,21 @@ than gold-plating it with image and HTML stripping.
 - **A preview on each platform finds what a test can't.** macOS draws a `Form` footer at body size,
   so the privacy line shouted; iOS was fine.
 
+### A Quiet Fortnight, and an Issue Number That Changed Hands (13 December 2026)
+
+Nothing under `Sources/` or `Tests/` has changed since 2.1.0. Every identifier the docs name still
+exists, the limits (256, 58,000, 10 details, 50 and 100) match the code, and there are still 34 tests
+in 5 suites. The Readme's token setup and its list of the public API still describe the code exactly.
+
+What had moved was outside the repo. `Status.md` still said Borderstamp was on the 1.x API, though it
+had moved to 2.1.0 on 29 November, the day 2.1.0 came out (Borderstamp #1062). The weekly audit believed
+Status and filed #1122, "Borderstamp and Blueprint still use the 1.x API"; a look at Borderstamp's own repo
+showed only Blueprint was left. Status also listed #1062 as this package's issue, when it was Borderstamp's.
+CLAUDE.md's list of the form's view types had also left out `LengthLimitMessage`, which 2.1.0 added.
+
+**Lesson: a Status is a poor witness about another repo.** Check the other repo before repeating what this
+one says about it, and when quoting another project's issue, say which project.
+
 ## Engineer's Wisdom
 
 - **A credential's scope should match its exposure.** This package never holds anything more powerful than a single per-app token that can only create issues on one repo, because it's the one component of the system that actually ships to end-users.

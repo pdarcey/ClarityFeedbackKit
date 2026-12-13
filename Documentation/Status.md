@@ -1,6 +1,6 @@
 # ClarityFeedbackKit: Status
 
-**Last updated:** 2026-11-29
+**Last updated:** 2026-12-13
 **Current stage:** 2.1.0 is released (tagged and pushed 29 Nov 2026). Next is Stage 5 of the plan: the host apps move to 2.1.0
 **Health:** 🟢 On track
 
@@ -16,14 +16,14 @@
 - **Tests:** 34 in 5 suites (`ClarityFeedback`, `DeviceInfo`, `FeedbackClient`, `ReportBody`, `ReportDraft`) pass with `swift test`, and SwiftLint is clean. The package builds for macOS and iOS (29 Nov 2026).
 - **Host apps:**
   - RomanX is on 2.0.0.
-  - Borderstamp and Blueprint are still on 1.x `configure(ingestURL:appToken:)`.
-- **Clarity:** 2 open issues, #871 and #1062 (the latter is Borderstamp's). Projects #1065 tracks other apps' `Secrets.swift`.
+  - Borderstamp is on 2.1.0, on its `data-architecture` branch (29 Nov 2026, Borderstamp #1062, completed). Its `main` still has the 1.x call.
+  - Blueprint still calls 1.x `configure(ingestURL:appToken:)` (#1122). It uses this package by local path, where that API is gone, so it probably doesn't compile until it moves (not built to check).
+- **Clarity:** 2 open issues here: #871 (regenerate the relay's GitHub token) and #1122 (Blueprint still uses the 1.x API). Projects #1065 tracks other apps' `Secrets.swift`.
 
 ## Next
 
-1. Borderstamp moves to 2.1.0 and passes "Region data: <dataVersion>" (Borderstamp #1062), in Borderstamp's own session.
-2. Blueprint moves to 2.1.0.
-3. Regenerate `Secrets.swift` with obfuscate 1.1.0 in MosaicBingo, Blueprint and Borderstamp (Projects #1065). Blueprint's and Borderstamp's may simply go away with the move.
+1. Blueprint moves to 2.1.0 (#1122).
+2. Regenerate `Secrets.swift` with obfuscate 1.1.0 in MosaicBingo and Blueprint (Projects #1065). Borderstamp's went away with its move.
 
 ## Waiting for Paul
 
@@ -32,7 +32,7 @@
 
 ## Uncommitted
 
-Only this session's end-of-session docs, until they're committed.
+Only the weekly docs check of 13 Dec 2026 (Status, Journal, CLAUDE.md), waiting for Paul's review. Nothing under `Sources/` or `Tests/` has changed since 2.1.0.
 
 ## Blockers and risks
 

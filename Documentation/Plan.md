@@ -80,7 +80,7 @@ per-app ingest token, and shows users only fixed, harmless messages.
       The base configuration is a committed `<App>.xcconfig` that does `#include? "Secrets.xcconfig"`,
       never `Secrets.xcconfig` itself, or a clone without the secret can't build (Readme, 18 Nov 2026).
       - [x] RomanX (18 Nov 2026, RomanX #941 and #945)
-      - [ ] Borderstamp: Borderstamp #1062 steps 1 and 3 (move to 2.1.0, pass "Region data: <dataVersion>")
+      - [x] Borderstamp: Borderstamp #1062 steps 1 and 3 (move to 2.1.0, pass "Region data: <dataVersion>")
       - [ ] Blueprint (still on the 1.x `configure(ingestURL:appToken:)`)
 
 ## Later

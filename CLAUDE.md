@@ -27,8 +27,8 @@ integration instructions, including how a host app should supply that token.
   injectable-seam pattern used by Clarity's own `GitHubIssueImporter`.
 - **One type per file.** `ReportIssueView`'s body is split into
   `ReportIssueContent`, `ReportForm`, `ReportIssueToolbar`,
-  `SubmitButton`, `SubmissionSuccessView`, `SubmissionState`, and
-  `FeedbackMetadataFooter` — real `View`/`ToolbarContent` types, not
+  `SubmitButton`, `SubmissionSuccessView`, `SubmissionState`,
+  `FeedbackMetadataFooter` and `LengthLimitMessage` — real `View`/`ToolbarContent` types, not
   computed properties on `ReportIssueView` itself.
 - **Both DTOs (`FeedbackSubmission`, `FeedbackSubmissionResponse`) are
   fully `Codable`**, even though production code only ever encodes one and
