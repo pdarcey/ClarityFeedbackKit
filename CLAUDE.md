@@ -78,6 +78,8 @@ integration instructions, including how a host app should supply that token.
   in UTF-16 because the relay (JavaScript) does. `ReportDraft`'s 58,000
   description limit plus `ReportBody`'s caps (10 details, labels ≤ 50, values
   ≤ 100) must stay within the relay's 60,000 body limit; a test checks the sum.
+  Only the details are cleaned, not the description, so a reporter can type a
+  fake `---` and detail lines (#1179, open).
 - **Mentions are the relay's job** (relay #259, #1054 here): it neutralises
   `@mentions` and `owner/repo#N`. Images, links and HTML are left alone (Paul,
   29 Nov 2026).

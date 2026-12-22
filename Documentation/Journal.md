@@ -308,6 +308,24 @@ CLAUDE.md's list of the form's view types had also left out `LengthLimitMessage`
 **Lesson: a Status is a poor witness about another repo.** Check the other repo before repeating what this
 one says about it, and when quoting another project's issue, say which project.
 
+### 20 December 2026: a quiet week, and a seam worth watching
+
+The weekly docs check found no code changes since 2.1.0 (34 tests in 5 suites, counted again rather than
+copied). The Readme, CLAUDE.md and every identifier they name still match the code. Status needed two fixes:
+it still listed two open issues when Clarity had three, and it called the 13 December check uncommitted
+after it had been committed.
+
+The new issue, #1179, is a nice little trap. `ReportBody` builds the report by putting the reporter's
+description first, then a `---` line, then the host's details as ``**Label:** `value` `` lines. The details
+are cleaned carefully: one line each, with backticks and asterisks swapped out. The description is free
+text, though, so a reporter can type their own `---` and some fake `**Region data:** …` lines, and the
+issue then looks as if it came with details it never had. Picture a form with "Office use only" printed
+at the bottom, where the customer can write in that box too.
+
+**Lesson: wherever free text sits next to structured text in one string, the separator is part of the
+format.** Either escape it in the free text, or put the structured part somewhere the user's text can't
+reach. Cleaning only the trusted half is like locking the front door and leaving the side gate open.
+
 ## Engineer's Wisdom
 
 - **A credential's scope should match its exposure.** This package never holds anything more powerful than a single per-app token that can only create issues on one repo, because it's the one component of the system that actually ships to end-users.
